@@ -22,7 +22,7 @@ import logging
 from pathlib import Path
 import sys as _sys
 
-_fit_function_dir = Path("/heronas/simeone/COSI/Cygnus X-1 soft/model")
+_fit_function_dir = Path("/heronas/simeone/COSI/Cygnus X-1 hard/model")
 if str(_fit_function_dir) not in _sys.path:
     _sys.path.insert(0, str(_fit_function_dir))
 
@@ -206,11 +206,11 @@ def prepare_cosi_plugin(
 
 
 data_path_ori_bkg = Path("/heronas/simeone/COSI/ori_bkg_yaml")
-data_path_cygnus_soft = Path("/heronas/simeone/COSI/Cygnus X-1 soft")
+data_path_cygnus_hard = Path("/heronas/simeone/COSI/Cygnus X-1 hard")
 
 sc_orientation_path = data_path_ori_bkg / "DC4_final_530km_3_month_with_slew_1sbins_GalacticEarth_SAA.fits"
 yaml_path = data_path_ori_bkg / "DC4.yaml"
-source_data_path = data_path_cygnus_soft / "cygnus_soft_binned_data.hdf5"
+source_data_path = data_path_cygnus_hard / "cygnus_hard_binned_data.hdf5"
 bkg_data_path = data_path_ori_bkg / "bkg_binned_data.hdf5"
 dr_path = data_path_ori_bkg / "ResponseContinuum.o3.e100_10000.b10log.s10396905069491.m2284.filtered.nonsparse.binnedimaging.imagingresponse.h5"
 
@@ -443,7 +443,7 @@ plt.rcParams.update({
 # Plotto lo spettro fittato con le due componenti separate
 fig, ax = plt.subplots(figsize=(6.5, 6))
 
-dat_file_path = data_path_cygnus_soft / "model/cygX1_soft_spec.dat"
+dat_file_path = data_path_cygnus_hard / "model/cygX1_hard_spec.dat"
 dat_energies = []
 dat_fluxes = []
 
@@ -457,7 +457,7 @@ with open(dat_file_path, "r") as f:
 dat_energies = np.array(dat_energies)
 dat_fluxes = np.array(dat_fluxes)
 
-ax.scatter(dat_energies, dat_energies * dat_fluxes, color="black", s=6, zorder=4, label="cygX1_soft_spec.dat")
+ax.scatter(dat_energies, dat_energies * dat_fluxes, color="black", s=6, zorder=4, label="cygX1_hard_spec.dat")
 
 flux_ref_sym_err = 0.5 * ((flux_ref_hi - flux_ref_val) + (flux_ref_val - flux_ref_lo))
 int_flux_line = (
