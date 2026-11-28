@@ -462,7 +462,6 @@ ax.scatter(dat_energies, dat_energies * dat_fluxes, color="black", s=6, zorder=4
 flux_ref_sym_err = 0.5 * ((flux_ref_hi - flux_ref_val) + (flux_ref_val - flux_ref_lo))
 fit_label = (
     f"Best fit (Cutoff PL + PL)\n"
-    f"{int_flux_line}"
     f"K_th = {k1_val:.2e} ± {k1_err:.2e}\n"
     f"\u0393_th = {idx1_val:.2f} ± {idx1_err:.2f}\n"
     f"E_c = {xc_val:.0f} ± {xc_err:.0f} keV\n"
