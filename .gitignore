@@ -4,6 +4,7 @@
 *.hdf5
 *.gz
 *.git
+*.Identifier
 
 # Cartelle di cache (COSI)
 cache_psr/

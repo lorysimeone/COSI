@@ -29,12 +29,12 @@ def trova_file(nome, radici):
 
 radici = [
     "/heronas/simeone/COSI",
-    "/home/lorysimeone/COSI/Cygnus X-1 soft/model",
+    "/home/lorysimeone/COSI/Cygnus X-1 hard/model",
 ]
 
-dat_file = trova_file("cygX1_soft_spec.dat", radici)
+dat_file = trova_file("cygX1_hard_spec.dat", radici)
 print(f"Uso: {dat_file}")
-out_file = "cygX1_soft_spectrum_model.png"
+out_file = "cygX1_hard_spectrum_model.png"
 
 # Leggo le righe "DP energia(keV) dN/dE(ph cm^-2 s^-1 keV^-1)"
 energy, dnde = [], []
@@ -63,24 +63,24 @@ plt.rcParams.update({
     "axes.linewidth": 1.2,
 })
 
-fig, ax = plt.subplots()
+fig, ax = plt.subplots(figsize=(6.5, 6))
 
 # Lo spettro della tabella
-ax.plot(energy, energy * energy * dnde, color="black", ls=":", lw=2.2, label="Injected")
+ax.plot(energy, energy * dnde, color="black", ls=":", lw=2.2, label="Injected")
 
 # NUOVO: il modello della funzione (valori iniziali del fit)
 model_label = (f"Initial model\nK = {spectrum.K.value:.2e} (at {spectrum.piv.value:g} keV)\n"
                f"\u0393 = {spectrum.index.value:.2f}")
-ax.plot(e_grid, e_grid * e_grid * model_dnde, color="tab:red", lw=1.8, label=model_label)
+#ax.plot(e_grid, e_grid * model_dnde, color="tab:red", lw=1.8, label=model_label)
 
 ax.set_xscale("log")
 ax.set_yscale("log")
 
 ax.set_xlabel("Energy (keV)", fontsize=14)
-ax.set_ylabel(r"$E^2 \frac{dN}{dE}$ (keV cm$^{-2}$ s$^{-1}$)", fontsize=14)
+ax.set_ylabel(r"$E \frac{dN}{dE}$ (ph cm$^{-2}$ s$^{-1}$)", fontsize=14)
 
-ax.set_xlim(80, 12500)
-ax.set_ylim(0.01, 10)
+ax.set_xlim(15, 10000)
+ax.set_ylim(1e-4, 2)
 
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)

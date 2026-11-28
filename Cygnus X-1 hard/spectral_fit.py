@@ -228,7 +228,20 @@ l = 71.33496
 b = 3.066917
 fit_fn = cutoff_power_model
 
-point_source = PointSource("source", l=l, b=b, spectral_shape=fit_fn())
+spectral_shape = fit_fn()
+
+# Aggiorno i limiti dei parametri spettrali in base ai vincoli di Cangemi et al. (2021)
+xc_init_par = spectral_shape.xc if hasattr(spectral_shape, "xc") else spectral_shape.xc_1
+spectral_shape.index_1.min_value = -6.0  # imposto il limite inferiore per l'indice della componente termica con cutoff
+spectral_shape.index_1.max_value = -0.5  # permetto anche indici duri (Gamma <= 1.5, quindi alpha >= -1.5) dello stato hard
+xc_init_par.min_value = 50.0  # imposto il limite inferiore per l'energia di cutoff (keV)
+xc_init_par.max_value = 1000.0  # confino il cutoff termico entro ~400-500 keV evitando degenerazioni con la coda MeV
+spectral_shape.index_2.min_value = -3.5  # imposto il limite inferiore per l'indice della coda non termica ad alta energia
+spectral_shape.index_2.max_value = -1.0  # imposto il limite superiore per l'indice della coda non termica (Gamma_tail ~ 2.06)
+spectral_shape.K_1.min_value = 1e-15  # mantengo strettamente positiva la normalizzazione della componente termica
+spectral_shape.K_2.min_value = 1e-15  # mantengo strettamente positiva la normalizzazione della coda non termica
+
+point_source = PointSource("source", l=l, b=b, spectral_shape=spectral_shape)
 model = Model(point_source)
 
 nside = 2 * data.axes["PsiChi"].nside
