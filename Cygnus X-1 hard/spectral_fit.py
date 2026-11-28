@@ -26,7 +26,7 @@ _fit_function_dir = Path("/heronas/simeone/COSI/Cygnus X-1 hard/model")
 if str(_fit_function_dir) not in _sys.path:
     _sys.path.insert(0, str(_fit_function_dir))
 
-from fit_function import cutoff_power_model
+from fit_function import double_cutoff_power_model
 
 logging.basicConfig(level=logging.INFO)  # attivo i log informativi durante l'esecuzione
 
@@ -223,23 +223,26 @@ cosi, response, bkg, source_binned, data, psr = prepare_cosi_plugin(
 )
 log_step("Preparazione plugin, dati e risposta strumentale")
 
-# Definisco il modello di sorgente puntiforme con cutoff powerlaw + powerlaw
+# Definisco il modello di sorgente puntiforme con cutoff powerlaw + cutoff powerlaw
 l = 71.33496
 b = 3.066917
-fit_fn = cutoff_power_model
+fit_fn = double_cutoff_power_model
 
 spectral_shape = fit_fn()
 
-# Aggiorno i limiti dei parametri spettrali in base ai vincoli di Cangemi et al. (2021)
+# Aggiorno i limiti dei parametri spettrali per il modello cutoff + cutoff
 xc_init_par = spectral_shape.xc if hasattr(spectral_shape, "xc") else spectral_shape.xc_1
-spectral_shape.index_1.min_value = -6.0  # imposto il limite inferiore per l'indice della componente termica con cutoff
-spectral_shape.index_1.max_value = -0.5  # permetto anche indici duri (Gamma <= 1.5, quindi alpha >= -1.5) dello stato hard
-xc_init_par.min_value = 50.0  # imposto il limite inferiore per l'energia di cutoff (keV)
-xc_init_par.max_value = 1000.0  # confino il cutoff termico entro ~400-500 keV evitando degenerazioni con la coda MeV
-spectral_shape.index_2.min_value = -3.5  # imposto il limite inferiore per l'indice della coda non termica ad alta energia
-spectral_shape.index_2.max_value = -1.0  # imposto il limite superiore per l'indice della coda non termica (Gamma_tail ~ 2.06)
-spectral_shape.K_1.min_value = 1e-15  # mantengo strettamente positiva la normalizzazione della componente termica
-spectral_shape.K_2.min_value = 1e-15  # mantengo strettamente positiva la normalizzazione della coda non termica
+spectral_shape.index_1.min_value = -6.0  # imposto il limite inferiore per l'indice della prima cutoff powerlaw
+spectral_shape.index_1.max_value = -0.5  # imposto il limite superiore per l'indice della prima cutoff powerlaw
+xc_init_par.min_value = 30.0  # imposto il limite inferiore per la prima energia di cutoff (keV)
+xc_init_par.max_value = 500.0  # imposto il limite superiore per la prima energia di cutoff (keV)
+spectral_shape.index_2.min_value = -6.0  # imposto il limite inferiore per l'indice della seconda cutoff powerlaw
+spectral_shape.index_2.max_value = -0.5  # imposto il limite superiore per l'indice della seconda cutoff powerlaw
+if hasattr(spectral_shape, "xc_2"):
+    spectral_shape.xc_2.min_value = 500.0  # imposto il limite inferiore per la seconda energia di cutoff (keV)
+    spectral_shape.xc_2.max_value = 15000.0  # imposto il limite superiore per la seconda energia di cutoff (keV)
+spectral_shape.K_1.min_value = 1e-15  # mantengo strettamente positiva la normalizzazione della prima componente
+spectral_shape.K_2.min_value = 1e-15  # mantengo strettamente positiva la normalizzazione della seconda componente
 
 point_source = PointSource("source", l=l, b=b, spectral_shape=spectral_shape)
 model = Model(point_source)
@@ -296,6 +299,8 @@ if fit_cache_path.exists():
     k2_err = fit_payload["k2_err"]
     idx2_val = fit_payload["idx2_val"]
     idx2_err = fit_payload["idx2_err"]
+    xc2_val = fit_payload.get("xc2_val", None)
+    xc2_err = fit_payload.get("xc2_err", None)
     flux_ref_val = fit_payload.get("flux_ref_val", float(np.interp(piv_val, energy, flux_best)))
     flux_ref_lo = fit_payload.get("flux_ref_lo", float(np.interp(piv_val, energy, flux_lo)))
     flux_ref_hi = fit_payload.get("flux_ref_hi", float(np.interp(piv_val, energy, flux_hi)))
@@ -351,18 +356,21 @@ else:
     log_step("Propagazione errori e intervalli al 68%")
 
     xc_par = spec_opt.xc if hasattr(spec_opt, "xc") else spec_opt.xc_1
+    xc2_par = spec_opt.xc_2 if hasattr(spec_opt, "xc_2") else None
     piv_val = float(spec_opt.piv_1.value)
     k1_val = float(spec_opt.K_1.value)
     idx1_val = float(spec_opt.index_1.value)
     xc_val = float(xc_par.value)
     k2_val = float(spec_opt.K_2.value)
     idx2_val = float(spec_opt.index_2.value)
+    xc2_val = float(xc2_par.value) if xc2_par is not None else None
 
     k1_err = float(results.get_variates(spec_opt.K_1.path).std)
     idx1_err = float(results.get_variates(spec_opt.index_1.path).std)
     xc_err = float(results.get_variates(xc_par.path).std) if xc_par.free else 0.0
     k2_err = float(results.get_variates(spec_opt.K_2.path).std)
     idx2_err = float(results.get_variates(spec_opt.index_2.path).std)
+    xc2_err = float(results.get_variates(xc2_par.path).std) if (xc2_par is not None and xc2_par.free) else None
 
     # Valuto il flusso differenziale totale esatto all'energia di pivot (100 keV)
     flux_ref_val = float(spec_opt(piv_val))
@@ -402,6 +410,8 @@ else:
         "k2_err": k2_err,
         "idx2_val": idx2_val,
         "idx2_err": idx2_err,
+        "xc2_val": xc2_val,
+        "xc2_err": xc2_err,
         "flux_ref_val": flux_ref_val,
         "flux_ref_lo": flux_ref_lo,
         "flux_ref_hi": flux_ref_hi,
@@ -460,22 +470,24 @@ dat_fluxes = np.array(dat_fluxes)
 ax.scatter(dat_energies, dat_energies * dat_fluxes, color="black", s=6, zorder=4, label="cygX1_hard_spec.dat")
 
 flux_ref_sym_err = 0.5 * ((flux_ref_hi - flux_ref_val) + (flux_ref_val - flux_ref_lo))
+xc2_line = f"\nE_c2 = {xc2_val:.0f} ± {xc2_err:.0f} keV" if xc2_val is not None else ""
 fit_label = (
-    f"Best fit (Cutoff PL + PL)\n"
-    f"K_th = {k1_val:.2e} ± {k1_err:.2e}\n"
-    f"\u0393_th = {idx1_val:.2f} ± {idx1_err:.2f}\n"
-    f"E_c = {xc_val:.0f} ± {xc_err:.0f} keV\n"
-    f"K_tail = {k2_val:.2e} ± {k2_err:.2e}\n"
-    f"\u0393_tail = {idx2_val:.2f} ± {idx2_err:.2f}"
+    f"Best fit (Cutoff PL + Cutoff PL)\n"
+    f"K_1 = {k1_val:.2e} ± {k1_err:.2e}\n"
+    f"\u0393_1 = {idx1_val:.2f} ± {idx1_err:.2f}\n"
+    f"E_c1 = {xc_val:.0f} ± {xc_err:.0f} keV\n"
+    f"K_2 = {k2_val:.2e} ± {k2_err:.2e}\n"
+    f"\u0393_2 = {idx2_val:.2f} ± {idx2_err:.2f}"
+    f"{xc2_line}"
 )
 
 ax.plot(energy, energy * flux_best, color="royalblue", lw=1.5, zorder=3, label=fit_label)
 ax.fill_between(energy, energy * flux_lo, energy * flux_hi, alpha=0.25, color="royalblue", label="Best fit (68% errors)")
 
 if flux_cutoff is not None:
-    ax.plot(energy, energy * flux_cutoff, color="crimson", ls="--", lw=1.5, label="Cutoff powerlaw (thermal)")
+    ax.plot(energy, energy * flux_cutoff, color="crimson", ls="--", lw=1.5, label="Cutoff powerlaw 1")
 if flux_tail is not None:
-    ax.plot(energy, energy * flux_tail, color="darkorange", ls=":", lw=1.8, label="Powerlaw (tail)")
+    ax.plot(energy, energy * flux_tail, color="darkorange", ls=":", lw=1.8, label="Cutoff powerlaw 2")
 
 ax.set_xscale("log")
 ax.set_yscale("log")

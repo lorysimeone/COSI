@@ -160,3 +160,64 @@ def cutoff_power_model(
     tail.piv.free = False  # tengo fissa l'energia di pivot della powerlaw a 100 keV
 
     return cutoff + tail  # restituisco il modello spettrale composto configurato
+
+
+def double_cutoff_power_model(
+    index_1=-1.5,
+    cutoff_energy_1=120.0 * u.keV,
+    K_1=5.0e-4 / u.cm / u.cm / u.s / u.keV,
+    index_2=-2.1,
+    cutoff_energy_2=3000.0 * u.keV,
+    K_2=2.5e-4 / u.cm / u.cm / u.s / u.keV,
+    piv=100.0 * u.keV,
+):
+    cutoff_1 = Cutoff_powerlaw()  # creo la prima componente cutoff powerlaw per il continuo a bassa/media energia
+    cutoff_2 = Cutoff_powerlaw()  # creo la seconda componente cutoff powerlaw per la coda ad alta energia
+
+    cutoff_1.index.min_value = -6.0  # imposto il limite inferiore per il primo indice spettrale
+    cutoff_1.index.max_value = -0.5  # imposto il limite superiore per il primo indice spettrale
+    cutoff_1.index.delta = 0.05  # imposto il passo iniziale per il primo indice spettrale
+
+    cutoff_1.xc.value = cutoff_energy_1.value  # imposto la prima energia di cutoff iniziale
+    cutoff_1.xc.min_value = 30.0  # imposto il limite inferiore per la prima energia di cutoff (keV)
+    cutoff_1.xc.max_value = 500.0  # imposto il limite superiore per la prima energia di cutoff (keV)
+    cutoff_1.xc.delta = 10.0  # imposto il passo iniziale per la prima energia di cutoff
+
+    cutoff_1.K.min_value = 1e-15  # imposto il limite inferiore strettamente positivo per la prima normalizzazione
+    cutoff_1.K.value = K_1.value  # imposto il valore iniziale della prima normalizzazione
+    cutoff_1.piv.value = piv.value  # imposto l'energia di pivot a 100 keV per la prima componente
+    cutoff_1.index.value = index_1  # imposto il primo indice spettrale iniziale
+
+    cutoff_1.K.unit = K_1.unit  # assegno l'unità di misura alla prima normalizzazione
+    cutoff_1.piv.unit = piv.unit  # assegno l'unità di misura alla prima energia di pivot
+    cutoff_1.xc.unit = cutoff_energy_1.unit  # assegno l'unità di misura alla prima energia di cutoff
+
+    cutoff_1.K.free = True  # lascio libera la prima normalizzazione durante il fit
+    cutoff_1.index.free = True  # lascio libero il primo indice spettrale durante il fit
+    cutoff_1.xc.free = True  # lascio libera la prima energia di cutoff durante il fit
+    cutoff_1.piv.free = False  # tengo fissa la prima energia di pivot a 100 keV
+
+    cutoff_2.index.min_value = -6.0  # imposto il limite inferiore per il secondo indice spettrale
+    cutoff_2.index.max_value = -0.5  # imposto il limite superiore per il secondo indice spettrale
+    cutoff_2.index.delta = 0.05  # imposto il passo iniziale per il secondo indice spettrale
+
+    cutoff_2.xc.value = cutoff_energy_2.value  # imposto la seconda energia di cutoff iniziale
+    cutoff_2.xc.min_value = 500.0  # imposto il limite inferiore per la seconda energia di cutoff (keV)
+    cutoff_2.xc.max_value = 15000.0  # imposto il limite superiore per la seconda energia di cutoff (keV)
+    cutoff_2.xc.delta = 100.0  # imposto il passo iniziale per la seconda energia di cutoff
+
+    cutoff_2.K.min_value = 1e-15  # imposto il limite inferiore strettamente positivo per la seconda normalizzazione
+    cutoff_2.K.value = K_2.value  # imposto il valore iniziale della seconda normalizzazione
+    cutoff_2.piv.value = piv.value  # imposto l'energia di pivot a 100 keV per la seconda componente
+    cutoff_2.index.value = index_2  # imposto il secondo indice spettrale iniziale
+
+    cutoff_2.K.unit = K_2.unit  # assegno l'unità di misura alla seconda normalizzazione
+    cutoff_2.piv.unit = piv.unit  # assegno l'unità di misura alla seconda energia di pivot
+    cutoff_2.xc.unit = cutoff_energy_2.unit  # assegno l'unità di misura alla seconda energia di cutoff
+
+    cutoff_2.K.free = True  # lascio libera la seconda normalizzazione durante il fit
+    cutoff_2.index.free = True  # lascio libero il secondo indice spettrale durante il fit
+    cutoff_2.xc.free = True  # lascio libera la seconda energia di cutoff durante il fit
+    cutoff_2.piv.free = False  # tengo fissa la seconda energia di pivot a 100 keV
+
+    return cutoff_1 + cutoff_2  # restituisco il modello spettrale somma di due cutoff powerlaw
