@@ -230,19 +230,21 @@ fit_fn = double_cutoff_power_model
 
 spectral_shape = fit_fn()
 
-# Aggiorno i limiti dei parametri spettrali per il modello cutoff + cutoff
+# Aggiorno i limiti dei parametri spettrali per separare la componente termica dalla coda MeV
 xc_init_par = spectral_shape.xc if hasattr(spectral_shape, "xc") else spectral_shape.xc_1
-spectral_shape.index_1.min_value = -6.0  # imposto il limite inferiore per l'indice della prima cutoff powerlaw
-spectral_shape.index_1.max_value = -0.5  # imposto il limite superiore per l'indice della prima cutoff powerlaw
-xc_init_par.min_value = 30.0  # imposto il limite inferiore per la prima energia di cutoff (keV)
-xc_init_par.max_value = 500.0  # imposto il limite superiore per la prima energia di cutoff (keV)
-spectral_shape.index_2.min_value = -6.0  # imposto il limite inferiore per l'indice della seconda cutoff powerlaw
-spectral_shape.index_2.max_value = -0.5  # imposto il limite superiore per l'indice della seconda cutoff powerlaw
+spectral_shape.index_1.min_value = -2.2  # imposto il limite inferiore per l'indice della componente termica
+spectral_shape.index_1.max_value = -0.3  # imposto il limite superiore per l'indice della componente termica
+xc_init_par.min_value = 50.0  # imposto il limite inferiore per la prima energia di cutoff (keV)
+xc_init_par.max_value = 350.0  # confino la prima energia di cutoff nella banda termica (< 350 keV)
+spectral_shape.index_2.min_value = -2.8  # imposto il limite inferiore per l'indice della coda MeV
+spectral_shape.index_2.max_value = -1.5  # imposto il limite superiore per l'indice della coda MeV
 if hasattr(spectral_shape, "xc_2"):
-    spectral_shape.xc_2.min_value = 500.0  # imposto il limite inferiore per la seconda energia di cutoff (keV)
+    spectral_shape.xc_2.min_value = 1500.0  # imposto il limite inferiore per la seconda energia di cutoff (>= 1.5 MeV)
     spectral_shape.xc_2.max_value = 15000.0  # imposto il limite superiore per la seconda energia di cutoff (keV)
 spectral_shape.K_1.min_value = 1e-15  # mantengo strettamente positiva la normalizzazione della prima componente
+spectral_shape.K_1.max_value = 1e-1  # limito superiormente la normalizzazione della prima componente
 spectral_shape.K_2.min_value = 1e-15  # mantengo strettamente positiva la normalizzazione della seconda componente
+spectral_shape.K_2.max_value = 1e-2  # limito superiormente la normalizzazione della seconda componente
 
 point_source = PointSource("source", l=l, b=b, spectral_shape=spectral_shape)
 model = Model(point_source)
@@ -312,7 +314,17 @@ if fit_cache_path.exists():
     exp_bkg_em = fit_payload["exp_bkg_em"]
     log_step("Caricamento fit ed errori da cache")
 else:
-    # Eseguo il fit statistico e la propagazione dell'errore per questa configurazione
+    # Fisso temporaneamente xc_2 al valore iniziale per ancorare le due componenti prima del fit completo
+    xc2_init_par = spectral_shape.xc_2 if hasattr(spectral_shape, "xc_2") else None
+    if xc2_init_par is not None:
+        xc2_init_par.free = False
+    like_pre = JointLikelihood(model, DataList(cosi), verbose=False)
+    like_pre.fit()
+    log_step("Pre-fit con xc_2 fissata")
+
+    # Rilascio xc_2 ed eseguo il fit statistico finale con tutti i parametri spettrali liberi
+    if xc2_init_par is not None:
+        xc2_init_par.free = True
     like = JointLikelihood(model, DataList(cosi), verbose=False)
     results, like_df = like.fit()
     log_step("Fit statistico (like.fit)")
@@ -330,14 +342,12 @@ else:
     flux_cutoff = np.asarray(comp_cutoff(energy), dtype=float)
     flux_tail = np.asarray(comp_tail(energy), dtype=float)
 
-    # Filtro eventuali parametri bloccati sul bordo con varianza non fisica prima della propagazione
+    # Escludo dalla propagazione eventuali parametri non vincolati con varianza patologica
     parameters = {}
     for par in results.optimized_model["source"].parameters.values():
         if par.free:
             var = results.get_variates(par.path)
-            at_lower = par.min_value is not None and np.isclose(par.value, par.min_value, rtol=1e-2, atol=1e-14)
-            at_upper = par.max_value is not None and np.isclose(par.value, par.max_value, rtol=1e-2, atol=1e-14)
-            if (at_lower or at_upper) and var.std > 10.0 * max(abs(par.value), 1e-12):
+            if var.std > 10.0 * max(abs(par.value), 1e-12):
                 continue
             parameters[par.name] = var
 
