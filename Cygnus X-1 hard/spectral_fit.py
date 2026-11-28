@@ -469,7 +469,7 @@ fit_label = (
     f"\u0393_tail = {idx2_val:.2f} ± {idx2_err:.2f}"
 )
 
-ax.plot(energy, energy * flux_best, color="royalblue", lw=1, zorder=3, label=fit_label)
+ax.plot(energy, energy * flux_best, color="royalblue", lw=1.5, zorder=3, label=fit_label)
 ax.fill_between(energy, energy * flux_lo, energy * flux_hi, alpha=0.25, color="royalblue", label="Best fit (68% errors)")
 
 if flux_cutoff is not None:
