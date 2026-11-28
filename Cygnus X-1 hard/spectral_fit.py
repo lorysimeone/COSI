@@ -460,14 +460,8 @@ dat_fluxes = np.array(dat_fluxes)
 ax.scatter(dat_energies, dat_energies * dat_fluxes, color="black", s=6, zorder=4, label="cygX1_hard_spec.dat")
 
 flux_ref_sym_err = 0.5 * ((flux_ref_hi - flux_ref_val) + (flux_ref_val - flux_ref_lo))
-int_flux_line = (
-    f"F(100 keV–10 MeV) = {int_flux_val:.2e} ({int_flux_unit})\n"
-    if int_flux_val is not None
-    else ""
-)
 fit_label = (
     f"Best fit (Cutoff PL + PL)\n"
-    f"dN/dE = {flux_ref_val:.2e} ± {flux_ref_sym_err:.2e} ph/(cm² s keV) (at {piv_val:g} keV)\n"
     f"{int_flux_line}"
     f"K_th = {k1_val:.2e} ± {k1_err:.2e}\n"
     f"\u0393_th = {idx1_val:.2f} ± {idx1_err:.2f}\n"
@@ -476,7 +470,7 @@ fit_label = (
     f"\u0393_tail = {idx2_val:.2f} ± {idx2_err:.2f}"
 )
 
-ax.plot(energy, energy * flux_best, color="royalblue", lw=2, zorder=3, label=fit_label)
+ax.plot(energy, energy * flux_best, color="royalblue", lw=1, zorder=3, label=fit_label)
 ax.fill_between(energy, energy * flux_lo, energy * flux_hi, alpha=0.25, color="royalblue", label="Best fit (68% errors)")
 
 if flux_cutoff is not None:
