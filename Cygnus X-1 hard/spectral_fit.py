@@ -429,8 +429,19 @@ src_em = source_binned.binned_data.project("Em").to_dense(copy=False).contents
 tot_em = data.data.project("Em").to_dense(copy=False).contents
 total_model_em = exp_em + exp_bkg_em
 
+# Imposto lo stile degli assi grigio scuro senza bordi in alto e a destra
+col = "#3d3d3d"
+plt.rcParams.update({
+    "axes.edgecolor": col,
+    "axes.labelcolor": col,
+    "xtick.color": col,
+    "ytick.color": col,
+    "text.color": col,
+    "axes.linewidth": 1.2,
+})
+
 # Plotto lo spettro fittato con le due componenti separate
-fig, ax = plt.subplots()
+fig, ax = plt.subplots(figsize=(6.5, 6))
 
 dat_file_path = data_path_cygnus_soft / "model/cygX1_soft_spec.dat"
 dat_energies = []
@@ -446,7 +457,7 @@ with open(dat_file_path, "r") as f:
 dat_energies = np.array(dat_energies)
 dat_fluxes = np.array(dat_fluxes)
 
-ax.scatter(dat_energies, dat_energies**2 * dat_fluxes, color="black", s=6, zorder=4, label="cygX1_soft_spec.dat")
+ax.scatter(dat_energies, dat_energies * dat_fluxes, color="black", s=6, zorder=4, label="cygX1_soft_spec.dat")
 
 flux_ref_sym_err = 0.5 * ((flux_ref_hi - flux_ref_val) + (flux_ref_val - flux_ref_lo))
 int_flux_line = (
@@ -465,38 +476,27 @@ fit_label = (
     f"\u0393_tail = {idx2_val:.2f} ± {idx2_err:.2f}"
 )
 
-ax.plot(energy, energy**2 * flux_best, color="royalblue", lw=2, zorder=3, label=fit_label)
-ax.fill_between(energy, energy**2 * flux_lo, energy**2 * flux_hi, alpha=0.25, color="royalblue", label="Best fit (68% errors)")
+ax.plot(energy, energy * flux_best, color="royalblue", lw=2, zorder=3, label=fit_label)
+ax.fill_between(energy, energy * flux_lo, energy * flux_hi, alpha=0.25, color="royalblue", label="Best fit (68% errors)")
 
 if flux_cutoff is not None:
-    ax.plot(energy, energy**2 * flux_cutoff, color="crimson", ls="--", lw=1.5, label="Cutoff powerlaw (thermal)")
+    ax.plot(energy, energy * flux_cutoff, color="crimson", ls="--", lw=1.5, label="Cutoff powerlaw (thermal)")
 if flux_tail is not None:
-    ax.plot(energy, energy**2 * flux_tail, color="darkorange", ls=":", lw=1.8, label="Powerlaw (tail)")
+    ax.plot(energy, energy * flux_tail, color="darkorange", ls=":", lw=1.8, label="Powerlaw (tail)")
 
 ax.set_xscale("log")
 ax.set_yscale("log")
-ax.set_xlabel("Energy (keV)")
-ax.set_ylabel(r"$E^2 \frac{dN}{dE}$ (keV cm$^{-2}$ s$^{-1}$)")
+ax.set_xlabel("Energy (keV)", fontsize=14)
+ax.set_ylabel(r"$E \frac{dN}{dE}$ (ph cm$^{-2}$ s$^{-1}$)", fontsize=14)
 
-dat_e2_flux = dat_energies**2 * dat_fluxes
-fit_e2_best = energy**2 * flux_best
-fit_e2_lo = energy**2 * flux_lo
-fit_e2_hi = energy**2 * flux_hi
+ax.set_xlim(15, 10000)
+ax.set_ylim(1e-4, 2)
 
-y_ref = np.concatenate([
-    dat_e2_flux[dat_e2_flux > 0],
-    fit_e2_best[fit_e2_best > 0],
-])
-y_upper = np.concatenate([
-    y_ref,
-    fit_e2_hi[fit_e2_hi > 0],
-])
-if y_ref.size > 0:
-    y_min = y_ref.min() * 0.25
-    if y_upper.size > 0:
-        ax.set_ylim(y_min, y_upper.max() * 1.5)
+ax.spines["top"].set_visible(False)
+ax.spines["right"].set_visible(False)
+ax.tick_params(axis="both", which="major", labelsize=12)
 
-_ = ax.legend(fontsize=8)
+_ = ax.legend(fontsize=8, loc="upper right", frameon=True, fancybox=True)
 
 output_dir = Path("spectra_figures")
 output_dir.mkdir(parents=True, exist_ok=True)
