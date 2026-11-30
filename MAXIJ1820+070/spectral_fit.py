@@ -224,8 +224,8 @@ cosi, response, bkg, source_binned, data, psr = prepare_cosi_plugin(
 log_step("Preparazione plugin, dati e risposta strumentale")
 
 # Definisco il modello di sorgente puntiforme con cutoff powerlaw + powerlaw
-l = 71.33496
-b = 3.066917
+l = 10.15915
+b = 35.8535
 fit_fn = cutoff_power_model
 
 spectral_shape = fit_fn()
