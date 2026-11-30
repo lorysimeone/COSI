@@ -191,8 +191,8 @@ total_bkg = load_or_build_total_bkg(bkg_data_path, yaml_path, axes=("Em", "Phi",
 source_binned = BinnedData(yaml_path)
 source_binned.load_binned_data_from_hdf5(binned_data=source_data_path)
 
-l = 35.85358
-b = 10.15916
+l = 35.8535
+b = 10.15915
 _ = build_and_cache_psr(
     l=l,
     b=b,
