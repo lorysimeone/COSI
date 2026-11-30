@@ -110,18 +110,18 @@ def smooth_broken_power_model(
 
 
 def cutoff_power_model(
-    index_1=-2.65,
-    cutoff_energy=200.0 * u.keV,
-    K_1=1.5e-4 / u.cm / u.cm / u.s / u.keV,
-    index_2=-2.0,
-    K_2=1.0e-5 / u.cm / u.cm / u.s / u.keV,
+    index_1=-1.61,
+    cutoff_energy=90.0 * u.keV,
+    K_1=7.0e-3 / u.cm / u.cm / u.s / u.keV,
+    index_2=-2.09,
+    K_2=2.0e-4 / u.cm / u.cm / u.s / u.keV,
     piv=100.0 * u.keV,
 ):
     cutoff = Cutoff_powerlaw()  # creo la componente di Comptonizzazione termica con taglio esponenziale
     tail = Powerlaw()  # creo la componente a legge di potenza per la coda ad alta energia
 
     cutoff.index.min_value = -6.0  # imposto il limite inferiore per l'indice della cutoff powerlaw
-    cutoff.index.max_value = -1.5  # imposto il limite superiore per l'indice della cutoff powerlaw
+    cutoff.index.max_value = -0.5  # imposto il limite superiore per l'indice della cutoff powerlaw
     cutoff.index.delta = 0.05  # imposto il passo iniziale per l'indice della cutoff powerlaw
 
     cutoff.xc.value = cutoff_energy.value  # imposto l'energia di cutoff iniziale

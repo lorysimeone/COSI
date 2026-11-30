@@ -206,11 +206,11 @@ def prepare_cosi_plugin(
 
 
 data_path_ori_bkg = Path("/heronas/simeone/COSI/ori_bkg_yaml")
-data_path_cygnus_hard = Path("/heronas/simeone/COSI/Cygnus X-1 hard")
+data_path_MAXIJ1820_hard = Path("/heronas/simeone/COSI/MAXIJ1820+070")
 
 sc_orientation_path = data_path_ori_bkg / "DC4_final_530km_3_month_with_slew_1sbins_GalacticEarth_SAA.fits"
 yaml_path = data_path_ori_bkg / "DC4.yaml"
-source_data_path = data_path_cygnus_hard / "cygnus_hard_binned_data.hdf5"
+source_data_path = data_path_MAXIJ1820_hard / "MAXIJ1820_hard_binned_data.hdf5"
 bkg_data_path = data_path_ori_bkg / "bkg_binned_data.hdf5"
 dr_path = data_path_ori_bkg / "ResponseContinuum.o3.e100_10000.b10log.s10396905069491.m2284.filtered.nonsparse.binnedimaging.imagingresponse.h5"
 
@@ -224,8 +224,8 @@ cosi, response, bkg, source_binned, data, psr = prepare_cosi_plugin(
 log_step("Preparazione plugin, dati e risposta strumentale")
 
 # Definisco il modello di sorgente puntiforme con cutoff powerlaw + powerlaw
-l = 10.15915
-b = 35.8535
+l = 35.8535
+b = 10.15915
 fit_fn = cutoff_power_model
 
 spectral_shape = fit_fn()
@@ -441,7 +441,7 @@ plt.rcParams.update({
 # Plotto lo spettro fittato con le due componenti separate
 fig, ax = plt.subplots(figsize=(6.5, 6))
 
-dat_file_path = data_path_cygnus_hard / "model/cygX1_hard_spec.dat"
+dat_file_path = data_path_MAXIJ1820_hard / "model/MAXIJ1820_spec.dat"
 dat_energies = []
 dat_fluxes = []
 
@@ -455,7 +455,7 @@ with open(dat_file_path, "r") as f:
 dat_energies = np.array(dat_energies)
 dat_fluxes = np.array(dat_fluxes)
 
-ax.scatter(dat_energies, dat_energies * dat_fluxes, color="black", s=6, zorder=4, label="cygX1_hard_spec.dat")
+ax.scatter(dat_energies, dat_energies * dat_fluxes, color="black", s=6, zorder=4, label="MAXIJ1820_spec.dat")
 
 flux_ref_sym_err = 0.5 * ((flux_ref_hi - flux_ref_val) + (flux_ref_val - flux_ref_lo))
 xc2_line = f"\nE_c2 = {xc2_val:.0f} ± {xc2_err:.0f} keV" if xc2_val is not None else ""

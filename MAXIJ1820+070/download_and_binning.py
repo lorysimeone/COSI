@@ -156,21 +156,21 @@ def build_and_cache_psr(
 
 
 data_path_ori_bkg = Path("/heronas/simeone/COSI/ori_bkg_yaml")
-data_path_cygnus_hard = Path("/heronas/simeone/COSI//MAXIJ1820+070")
+data_path_MAXIJ1820_hard = Path("/heronas/simeone/COSI//MAXIJ1820+070")
 
 sc_orientation_path = data_path_ori_bkg / "DC4_final_530km_3_month_with_slew_1sbins_GalacticEarth_SAA.fits"
 yaml_path = data_path_ori_bkg / "DC4.yaml"
-source_data_path = data_path_cygnus_hard / "MAXIJ1820_hard_binned_data.hdf5"
+source_data_path = data_path_MAXIJ1820_hard / "MAXIJ1820_hard_binned_data.hdf5"
 bkg_data_path = data_path_ori_bkg / "bkg_binned_data.hdf5"
 dr_path = data_path_ori_bkg / "ResponseContinuum.o3.e100_10000.b10log.s10396905069491.m2284.filtered.nonsparse.binnedimaging.imagingresponse.h5"
 
 # Scarico i dati non binnati della sorgente se non già presenti localmente
 unbinned_name = "MAXIJ1820_3months_unbinned_data_filtered_with_SAAcut.fits.gz"
-unbinned_path = data_path_cygnus_hard / unbinned_name
+unbinned_path = data_path_MAXIJ1820_hard / unbinned_name
 fetch_wasabi_file(f"COSI-SMEX/DC3/Data/Sources/{unbinned_name}", unbinned_path)
 
 # Eseguo il binning dei dati della sorgente
-binned_output_prefix = data_path_cygnus_hard / "MAXIJ1820_hard_binned_data"
+binned_output_prefix = data_path_MAXIJ1820_hard / "MAXIJ1820_hard_binned_data"
 binned_output_hdf5 = Path(f"{binned_output_prefix}.hdf5")
 if not binned_output_hdf5.exists():
     analysis = BinnedData(yaml_path)
@@ -191,8 +191,8 @@ total_bkg = load_or_build_total_bkg(bkg_data_path, yaml_path, axes=("Em", "Phi",
 source_binned = BinnedData(yaml_path)
 source_binned.load_binned_data_from_hdf5(binned_data=source_data_path)
 
-l = 10.15915
-b = 35.8535
+l = 35.85358
+b = 10.15916
 _ = build_and_cache_psr(
     l=l,
     b=b,
