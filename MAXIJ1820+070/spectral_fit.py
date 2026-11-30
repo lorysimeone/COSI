@@ -22,11 +22,11 @@ import logging
 from pathlib import Path
 import sys as _sys
 
-_fit_function_dir = Path("/heronas/simeone/COSI/Cygnus X-1 hard/model")
+_fit_function_dir = Path("/heronas/simeone/COSI/MAXIJ1820+070/model")
 if str(_fit_function_dir) not in _sys.path:
     _sys.path.insert(0, str(_fit_function_dir))
 
-from fit_function import double_cutoff_power_model
+from fit_function import cutoff_power_model
 
 logging.basicConfig(level=logging.INFO)  # attivo i log informativi durante l'esecuzione
 
@@ -223,28 +223,16 @@ cosi, response, bkg, source_binned, data, psr = prepare_cosi_plugin(
 )
 log_step("Preparazione plugin, dati e risposta strumentale")
 
-# Definisco il modello di sorgente puntiforme con cutoff powerlaw + cutoff powerlaw
+# Definisco il modello di sorgente puntiforme con cutoff powerlaw + powerlaw
 l = 71.33496
 b = 3.066917
-fit_fn = double_cutoff_power_model
+fit_fn = cutoff_power_model
 
 spectral_shape = fit_fn()
 
-# Aggiorno i limiti dei parametri spettrali per separare la componente termica dalla coda MeV
-xc_init_par = spectral_shape.xc if hasattr(spectral_shape, "xc") else spectral_shape.xc_1
-spectral_shape.index_1.min_value = -2.2  # imposto il limite inferiore per l'indice della componente termica
-spectral_shape.index_1.max_value = -0.3  # imposto il limite superiore per l'indice della componente termica
-xc_init_par.min_value = 50.0  # imposto il limite inferiore per la prima energia di cutoff (keV)
-xc_init_par.max_value = 350.0  # confino la prima energia di cutoff nella banda termica (< 350 keV)
-spectral_shape.index_2.min_value = -2.8  # imposto il limite inferiore per l'indice della coda MeV
-spectral_shape.index_2.max_value = -1.5  # imposto il limite superiore per l'indice della coda MeV
-if hasattr(spectral_shape, "xc_2"):
-    spectral_shape.xc_2.min_value = 1500.0  # imposto il limite inferiore per la seconda energia di cutoff (>= 1.5 MeV)
-    spectral_shape.xc_2.max_value = 15000.0  # imposto il limite superiore per la seconda energia di cutoff (keV)
-spectral_shape.K_1.min_value = 1e-15  # mantengo strettamente positiva la normalizzazione della prima componente
-spectral_shape.K_1.max_value = 1e-1  # limito superiormente la normalizzazione della prima componente
-spectral_shape.K_2.min_value = 1e-15  # mantengo strettamente positiva la normalizzazione della seconda componente
-spectral_shape.K_2.max_value = 1e-2  # limito superiormente la normalizzazione della seconda componente
+# Imposto i limiti superiori delle normalizzazioni per il modello cutoff powerlaw + powerlaw
+spectral_shape.K_1.max_value = 1e-1  # limito superiormente la normalizzazione della componente con cutoff
+spectral_shape.K_2.max_value = 1e-2  # limito superiormente la normalizzazione della legge di potenza
 
 point_source = PointSource("source", l=l, b=b, spectral_shape=spectral_shape)
 model = Model(point_source)
@@ -314,17 +302,7 @@ if fit_cache_path.exists():
     exp_bkg_em = fit_payload["exp_bkg_em"]
     log_step("Caricamento fit ed errori da cache")
 else:
-    # Fisso temporaneamente xc_2 al valore iniziale per ancorare le due componenti prima del fit completo
-    xc2_init_par = spectral_shape.xc_2 if hasattr(spectral_shape, "xc_2") else None
-    if xc2_init_par is not None:
-        xc2_init_par.free = False
-    like_pre = JointLikelihood(model, DataList(cosi), verbose=False)
-    like_pre.fit()
-    log_step("Pre-fit con xc_2 fissata")
-
-    # Rilascio xc_2 ed eseguo il fit statistico finale con tutti i parametri spettrali liberi
-    if xc2_init_par is not None:
-        xc2_init_par.free = True
+    # Eseguo il fit statistico finale con tutti i parametri spettrali liberi
     like = JointLikelihood(model, DataList(cosi), verbose=False)
     results, like_df = like.fit()
     log_step("Fit statistico (like.fit)")
@@ -482,7 +460,7 @@ ax.scatter(dat_energies, dat_energies * dat_fluxes, color="black", s=6, zorder=4
 flux_ref_sym_err = 0.5 * ((flux_ref_hi - flux_ref_val) + (flux_ref_val - flux_ref_lo))
 xc2_line = f"\nE_c2 = {xc2_val:.0f} ± {xc2_err:.0f} keV" if xc2_val is not None else ""
 fit_label = (
-    f"Best fit (Cutoff PL + Cutoff PL)\n"
+    f"Best fit (Cutoff PL + PL)\n"
     f"K_1 = {k1_val:.2e} ± {k1_err:.2e}\n"
     f"\u0393_1 = {idx1_val:.2f} ± {idx1_err:.2f}\n"
     f"E_c1 = {xc_val:.0f} ± {xc_err:.0f} keV\n"
@@ -495,9 +473,9 @@ ax.plot(energy, energy * flux_best, color="royalblue", lw=1.5, zorder=3, label=f
 ax.fill_between(energy, energy * flux_lo, energy * flux_hi, alpha=0.25, color="royalblue", label="Best fit (68% errors)")
 
 if flux_cutoff is not None:
-    ax.plot(energy, energy * flux_cutoff, color="crimson", ls="--", lw=1.5, label="Cutoff powerlaw 1")
+    ax.plot(energy, energy * flux_cutoff, color="crimson", ls="--", lw=1.5, label="Cutoff powerlaw")
 if flux_tail is not None:
-    ax.plot(energy, energy * flux_tail, color="darkorange", ls=":", lw=1.8, label="Cutoff powerlaw 2")
+    ax.plot(energy, energy * flux_tail, color="darkorange", ls=":", lw=1.8, label="Powerlaw")
 
 ax.set_xscale("log")
 ax.set_yscale("log")
