@@ -160,7 +160,7 @@ data_path_cygnus_hard = Path("/heronas/simeone/COSI//MAXIJ1820+070")
 
 sc_orientation_path = data_path_ori_bkg / "DC4_final_530km_3_month_with_slew_1sbins_GalacticEarth_SAA.fits"
 yaml_path = data_path_ori_bkg / "DC4.yaml"
-source_data_path = data_path_cygnus_hard / "cygnus_hard_binned_data.hdf5"
+source_data_path = data_path_cygnus_hard / "MAXIJ1820_hard_binned_data.hdf5"
 bkg_data_path = data_path_ori_bkg / "bkg_binned_data.hdf5"
 dr_path = data_path_ori_bkg / "ResponseContinuum.o3.e100_10000.b10log.s10396905069491.m2284.filtered.nonsparse.binnedimaging.imagingresponse.h5"
 
