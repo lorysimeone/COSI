@@ -469,7 +469,7 @@ fit_label = (
     f"{xc2_line}"
 )
 
-ax.plot(energy, energy * flux_best, color="royalblue", lw=1.5, zorder=3, label=fit_label)
+ax.plot(energy, energy * flux_best, color="royalblue", lw=1.2, zorder=3, label=fit_label)
 ax.fill_between(energy, energy * flux_lo, energy * flux_hi, alpha=0.25, color="royalblue", label="Best fit (68% errors)")
 
 if flux_cutoff is not None:
