@@ -224,7 +224,7 @@ binned_output_prefix_unbinned = Path(data_path_ori_bkg / "Total_DC4_BG_3months_u
 # Scarico i dati non binnati del fondo se non già presenti localmente
 unbinned_name = "Total_DC4_BG_3months_unbinned_data_filtered_with_SAAcut_withSAAbck.fits.gz"
 unbinned_path = data_path_ori_bkg / unbinned_name
-fetch_wasabi_file(f"COSI-SMEX/DC3/Data/Sources/{unbinned_name}", unbinned_path)
+#fetch_wasabi_file(f"COSI-SMEX/DC3/Data/Sources/{unbinned_name}", unbinned_path)
 
 # Eseguo il binning dei dati del fondo
 binned_output_prefix = data_path_MAXIJ1820_hard / "bkg_binned_data_60gg"
