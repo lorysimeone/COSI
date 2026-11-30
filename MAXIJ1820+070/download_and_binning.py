@@ -191,7 +191,6 @@ def build_and_cache_psr(
     return cache_path
 
 
-lc_path = data_path_MAXIJ1820_hard / "model/MAXIJ1820_LC.dat"
 data_path_ori_bkg = Path("/heronas/simeone/COSI/ori_bkg_yaml")
 data_path_MAXIJ1820_hard = Path("/heronas/simeone/COSI//MAXIJ1820+070")
 
