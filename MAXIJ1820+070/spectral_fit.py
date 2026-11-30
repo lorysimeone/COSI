@@ -461,11 +461,11 @@ flux_ref_sym_err = 0.5 * ((flux_ref_hi - flux_ref_val) + (flux_ref_val - flux_re
 xc2_line = f"\nE_c2 = {xc2_val:.0f} ± {xc2_err:.0f} keV" if xc2_val is not None else ""
 fit_label = (
     f"Best fit (Cutoff PL + PL)\n"
-    f"K_1 = {k1_val:.2e} ± {k1_err:.2e}\n"
-    f"\u0393_1 = {idx1_val:.2f} ± {idx1_err:.2f}\n"
-    f"E_c1 = {xc_val:.0f} ± {xc_err:.0f} keV\n"
-    f"K_2 = {k2_val:.2e} ± {k2_err:.2e}\n"
-    f"\u0393_2 = {idx2_val:.2f} ± {idx2_err:.2f}"
+    f"K_th = {k1_val:.2e} ± {k1_err:.2e}\n"
+    f"\u0393_th = {idx1_val:.2f} ± {idx1_err:.2f}\n"
+    f"E_c = {xc_val:.0f} ± {xc_err:.0f} keV\n"
+    f"K_tail = {k2_val:.2e} ± {k2_err:.2e}\n"
+    f"\u0393_tail = {idx2_val:.2f} ± {idx2_err:.2f}"
     f"{xc2_line}"
 )
 
