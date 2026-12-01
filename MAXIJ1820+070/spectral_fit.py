@@ -26,7 +26,7 @@ _fit_function_dir = Path("/heronas/simeone/COSI/MAXIJ1820+070/model")
 if str(_fit_function_dir) not in _sys.path:
     _sys.path.insert(0, str(_fit_function_dir))
 
-from fit_function import cutoff_power_model
+from fit_function import double_cutoff_power_model
 
 logging.basicConfig(level=logging.INFO)  # attivo i log informativi durante l'esecuzione
 
@@ -250,7 +250,7 @@ log_step("Preparazione plugin, dati e risposta strumentale")
 # Definisco il modello di sorgente puntiforme con cutoff powerlaw + powerlaw
 l = 35.8535
 b = 10.15915
-fit_fn = cutoff_power_model
+fit_fn = double_cutoff_power_model
 
 spectral_shape = fit_fn()
 
