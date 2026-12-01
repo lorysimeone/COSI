@@ -507,7 +507,7 @@ ax.set_xlabel("Energy (keV)", fontsize=14)
 ax.set_ylabel(r"$E \frac{dN}{dE}$ (ph cm$^{-2}$ s$^{-1}$)", fontsize=14)
 
 ax.set_xlim(15, 10000)
-ax.set_ylim(1e-4, 2)
+ax.set_ylim(0, 2)
 
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
