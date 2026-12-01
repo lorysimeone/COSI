@@ -40,6 +40,8 @@ from cosipy.data_io import EmCDSBinnedData
 from histpy import Histogram
 
 import astropy.units as u
+import yaml
+from astropy.time import Time
 import numpy as np
 import matplotlib
 
@@ -62,6 +64,24 @@ def _file_stamp(path: Path) -> str:
     return f"{p}:{p.stat().st_mtime_ns}"
 
 
+def _load_time_window(yaml_path: Path):
+    # Leggo tmin e tmax dal file YAML se presenti e li restituisco come Astropy Time (come in download_and_binning)
+    with open(yaml_path, "r") as f:
+        cfg = yaml.safe_load(f) or {}
+    tmin = cfg.get("tmin")
+    tmax = cfg.get("tmax")
+    if tmin is None or tmax is None:
+        return None, None
+    return Time(float(tmin), format="unix"), Time(float(tmax), format="unix")
+
+
+def _time_window_tag(t_start_win, t_stop_win) -> str:
+    # Identificativo testuale dell'intervallo temporale, usato nei nomi delle cache
+    if t_start_win is None or t_stop_win is None:
+        return "full"
+    return f"{t_start_win.unix:.1f}_{t_stop_win.unix:.1f}"
+
+
 def _fit_model_fingerprint(fit_fn) -> str:
     # Estraggo il codice sorgente della funzione di fit e, se disponibile, il timestamp del suo file
     parts = [f"{getattr(fit_fn, '__module__', '')}.{getattr(fit_fn, '__qualname__', str(fit_fn))}"]
@@ -78,10 +98,13 @@ def _fit_model_fingerprint(fit_fn) -> str:
     return "\n".join(parts)
 
 
-def get_cached_sc_path(sc_orientation_path: Path) -> Path:
-    # Costruisco il percorso atteso della SpacecraftHistory in cache
-    h = hashlib.sha1(_file_stamp(sc_orientation_path).encode())
-    return CACHE_SC_DIR / f"sc_history_{h.hexdigest()[:10]}.pkl"
+def get_cached_sc_path(sc_orientation_path: Path, yaml_path: Path) -> Path:
+    # Costruisco il percorso atteso della SpacecraftHistory (ristretta alla finestra ON) in cache
+    time_tag = _time_window_tag(*_load_time_window(yaml_path))
+    h = hashlib.sha1()
+    h.update(_file_stamp(sc_orientation_path).encode())
+    h.update(time_tag.encode())
+    return CACHE_SC_DIR / f"sc_history_{time_tag}_{h.hexdigest()[:10]}.pkl"
 
 
 def get_cached_bkg_path(bkg_data_path: Path, yaml_path: Path, axes=("Em", "Phi", "PsiChi")) -> Path:
@@ -90,7 +113,7 @@ def get_cached_bkg_path(bkg_data_path: Path, yaml_path: Path, axes=("Em", "Phi",
     h.update(_file_stamp(bkg_data_path).encode())
     h.update(_file_stamp(yaml_path).encode())
     h.update(",".join(axes).encode())
-    return CACHE_BKG_DIR / f"total_bkg_{h.hexdigest()[:10]}.h5"
+    return CACHE_BKG_DIR / f"total_bkg_{h.hexdigest()[:10]}_60gg.h5"
 
 
 def get_cached_psr_path(l: float, b: float, sc_orientation_path: Path, dr_path: Path, yaml_path: Path, nside: int) -> Path:
@@ -100,8 +123,9 @@ def get_cached_psr_path(l: float, b: float, sc_orientation_path: Path, dr_path: 
         p = Path(p)
         h.update(str(p.resolve()).encode())
         h.update(str(p.stat().st_mtime_ns).encode())
-    h.update(f"{l:.6f}_{b:.6f}_{nside}".encode())
-    return CACHE_PSR_DIR / f"psr_l{l:.4f}_b{b:.4f}_{h.hexdigest()[:10]}.h5"
+    time_tag = _time_window_tag(*_load_time_window(yaml_path))
+    h.update(f"{l:.6f}_{b:.6f}_{nside}_{time_tag}".encode())
+    return CACHE_PSR_DIR / f"psr_l{l:.4f}_b{b:.4f}_{h.hexdigest()[:10]}_60gg.h5"
 
 
 def get_cached_fit_path(
@@ -152,7 +176,7 @@ def prepare_cosi_plugin(
     dr_path: Path,
 ):
     # Carico la storia del satellite già preparata in cache
-    sc_cache = get_cached_sc_path(sc_orientation_path)
+    sc_cache = get_cached_sc_path(sc_orientation_path, yaml_path)
     if not sc_cache.exists():
         raise FileNotFoundError(f"SpacecraftHistory non trovata in cache ({sc_cache}). Esegui prima download_and_binning_data.")
     with open(sc_cache, "rb") as f:
@@ -209,9 +233,9 @@ data_path_ori_bkg = Path("/heronas/simeone/COSI/ori_bkg_yaml")
 data_path_MAXIJ1820_hard = Path("/heronas/simeone/COSI/MAXIJ1820+070")
 
 sc_orientation_path = data_path_ori_bkg / "DC4_final_530km_3_month_with_slew_1sbins_GalacticEarth_SAA.fits"
-yaml_path = data_path_ori_bkg / "DC4.yaml"
-source_data_path = data_path_MAXIJ1820_hard / "MAXIJ1820_hard_binned_data.hdf5"
-bkg_data_path = data_path_ori_bkg / "bkg_binned_data.hdf5"
+yaml_path = data_path_ori_bkg / "DC4_60gg.yaml"
+source_data_path = data_path_MAXIJ1820_hard / "MAXIJ1820_hard_binned_data_60gg.hdf5"
+bkg_data_path = data_path_MAXIJ1820_hard / "bkg_binned_data_60gg.hdf5"
 dr_path = data_path_ori_bkg / "ResponseContinuum.o3.e100_10000.b10log.s10396905069491.m2284.filtered.nonsparse.binnedimaging.imagingresponse.h5"
 
 cosi, response, bkg, source_binned, data, psr = prepare_cosi_plugin(
@@ -491,7 +515,7 @@ ax.tick_params(axis="both", which="major", labelsize=12)
 
 _ = ax.legend(fontsize=8, loc="upper right", frameon=True, fancybox=True)
 
-output_dir = Path("spectra_figures")
+output_dir = Path("spectra_figures_60gg")
 output_dir.mkdir(parents=True, exist_ok=True)
 fig.savefig(output_dir / "fitted_spectrum_power_law.png", dpi=200, bbox_inches="tight")
 plt.close(fig)
