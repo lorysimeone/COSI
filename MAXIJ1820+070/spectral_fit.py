@@ -482,12 +482,12 @@ dat_fluxes = np.array(dat_fluxes)
 ax.scatter(dat_energies, dat_energies * dat_fluxes, color="black", s=6, zorder=4, label="MAXIJ1820_spec.dat")
 
 flux_ref_sym_err = 0.5 * ((flux_ref_hi - flux_ref_val) + (flux_ref_val - flux_ref_lo))
-xc2_line = f"\nE_c2 = {xc2_val:.0f} ± {xc2_err:.0f} keV" if xc2_val is not None else ""
+xc2_line = f"\nE_c_tail = {xc2_val:.0f} ± {xc2_err:.0f} keV" if xc2_val is not None else ""
 fit_label = (
     f"Best fit (Cutoff PL + PL)\n"
     f"K_th = {k1_val:.2e} ± {k1_err:.2e}\n"
     f"\u0393_th = {idx1_val:.2f} ± {idx1_err:.2f}\n"
-    f"E_c = {xc_val:.0f} ± {xc_err:.0f} keV\n"
+    f"E_c_th = {xc_val:.0f} ± {xc_err:.0f} keV\n"
     f"K_tail = {k2_val:.2e} ± {k2_err:.2e}\n"
     f"\u0393_tail = {idx2_val:.2f} ± {idx2_err:.2f}"
     f"{xc2_line}"
@@ -497,9 +497,9 @@ ax.plot(energy, energy * flux_best, color="royalblue", lw=1.2, zorder=3, label=f
 ax.fill_between(energy, energy * flux_lo, energy * flux_hi, alpha=0.25, color="royalblue", label="Best fit (68% errors)")
 
 if flux_cutoff is not None:
-    ax.plot(energy, energy * flux_cutoff, color="crimson", ls="--", lw=1.5, label="Cutoff powerlaw")
+    ax.plot(energy, energy * flux_cutoff, color="crimson", ls="--", lw=1.5, label="Compton Cutoff powerlaw")
 if flux_tail is not None:
-    ax.plot(energy, energy * flux_tail, color="darkorange", ls=":", lw=1.8, label="Powerlaw")
+    ax.plot(energy, energy * flux_tail, color="darkorange", ls=":", lw=1.8, label="Cutoff Powerlaw tail")
 
 ax.set_xscale("log")
 ax.set_yscale("log")
