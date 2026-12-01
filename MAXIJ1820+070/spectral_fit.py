@@ -507,7 +507,11 @@ ax.set_xlabel("Energy (keV)", fontsize=14)
 ax.set_ylabel(r"$E \frac{dN}{dE}$ (ph cm$^{-2}$ s$^{-1}$)", fontsize=14)
 
 ax.set_xlim(15, 10000)
-ax.set_ylim(0, 2)
+dat_energies = np.array(dat_energies)
+dat_fluxes = np.array(dat_fluxes)
+dat_y = dat_energies * dat_fluxes
+y_min = float(np.min(dat_y[dat_y > 0])) * 0.85  # ricavo il valore più basso positivo dei punti neri ridotto del 15%
+ax.set_ylim(y_min, 2)
 
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
