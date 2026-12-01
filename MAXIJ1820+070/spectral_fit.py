@@ -26,7 +26,7 @@ _fit_function_dir = Path("/heronas/simeone/COSI/MAXIJ1820+070/model")
 if str(_fit_function_dir) not in _sys.path:
     _sys.path.insert(0, str(_fit_function_dir))
 
-from fit_function import double_cutoff_power_model
+from fit_function import cutoff_power_model
 
 logging.basicConfig(level=logging.INFO)  # attivo i log informativi durante l'esecuzione
 
@@ -250,7 +250,7 @@ log_step("Preparazione plugin, dati e risposta strumentale")
 # Definisco il modello di sorgente puntiforme con cutoff powerlaw + powerlaw
 l = 35.8535
 b = 10.15915
-fit_fn = double_cutoff_power_model
+fit_fn = cutoff_power_model
 
 spectral_shape = fit_fn()
 
@@ -482,12 +482,12 @@ dat_fluxes = np.array(dat_fluxes)
 ax.scatter(dat_energies, dat_energies * dat_fluxes, color="black", s=6, zorder=4, label="MAXIJ1820_spec.dat")
 
 flux_ref_sym_err = 0.5 * ((flux_ref_hi - flux_ref_val) + (flux_ref_val - flux_ref_lo))
-xc2_line = f"\nE_c_tail = {xc2_val:.0f} ± {xc2_err:.0f} keV" if xc2_val is not None else ""
+xc2_line = f"\nE_c2 = {xc2_val:.0f} ± {xc2_err:.0f} keV" if xc2_val is not None else ""
 fit_label = (
     f"Best fit (Cutoff PL + PL)\n"
     f"K_th = {k1_val:.2e} ± {k1_err:.2e}\n"
     f"\u0393_th = {idx1_val:.2f} ± {idx1_err:.2f}\n"
-    f"E_c_th = {xc_val:.0f} ± {xc_err:.0f} keV\n"
+    f"E_c = {xc_val:.0f} ± {xc_err:.0f} keV\n"
     f"K_tail = {k2_val:.2e} ± {k2_err:.2e}\n"
     f"\u0393_tail = {idx2_val:.2f} ± {idx2_err:.2f}"
     f"{xc2_line}"
@@ -497,9 +497,9 @@ ax.plot(energy, energy * flux_best, color="royalblue", lw=1.2, zorder=3, label=f
 ax.fill_between(energy, energy * flux_lo, energy * flux_hi, alpha=0.25, color="royalblue", label="Best fit (68% errors)")
 
 if flux_cutoff is not None:
-    ax.plot(energy, energy * flux_cutoff, color="crimson", ls="--", lw=1.5, label="Compton Cutoff powerlaw")
+    ax.plot(energy, energy * flux_cutoff, color="crimson", ls="--", lw=1.5, label="Cutoff powerlaw")
 if flux_tail is not None:
-    ax.plot(energy, energy * flux_tail, color="darkorange", ls=":", lw=1.8, label="Cutoff Powerlaw tail")
+    ax.plot(energy, energy * flux_tail, color="darkorange", ls=":", lw=1.8, label="Powerlaw")
 
 ax.set_xscale("log")
 ax.set_yscale("log")
@@ -509,9 +509,10 @@ ax.set_ylabel(r"$E \frac{dN}{dE}$ (ph cm$^{-2}$ s$^{-1}$)", fontsize=14)
 ax.set_xlim(15, 10000)
 dat_energies = np.array(dat_energies)
 dat_fluxes = np.array(dat_fluxes)
-dat_y = dat_energies * dat_fluxes
+dat_y = dat_energies * dat_fluxes  # calcolo i valori sull'asse y dei punti neri
 y_min = float(np.min(dat_y[dat_y > 0])) * 0.85  # ricavo il valore più basso positivo dei punti neri ridotto del 15%
-ax.set_ylim(y_min, 2)
+ax.set_xlim(15, 10000)
+ax.set_ylim(y_min, 2)  # imposto come limite inferiore un valore leggermente più basso rispetto al minimo dei punti neri
 
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
