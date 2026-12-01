@@ -56,10 +56,7 @@ def _slice_sc_history(sc_orientation: SpacecraftHistory, t_start_win, t_stop_win
     # Filtro la storia del satellite sull'intervallo temporale richiesto se definito
     if t_start_win is None or t_stop_win is None:
         return sc_orientation
-    if hasattr(sc_orientation, "slice"):
-        return sc_orientation.slice(t_start_win, t_stop_win)
-    mask = (sc_orientation.times >= t_start_win) & (sc_orientation.times <= t_stop_win)
-    return sc_orientation[mask]
+    return sc_orientation.select_interval(t_start_win, t_stop_win)
 
 
 def bkg_cache_file(binned_output_prefix: Path, yaml_path: Path, axes=("Em", "Phi", "PsiChi")) -> Path:
@@ -68,7 +65,7 @@ def bkg_cache_file(binned_output_prefix: Path, yaml_path: Path, axes=("Em", "Phi
     h.update(_file_stamp(binned_output_prefix).encode())
     h.update(_file_stamp(yaml_path).encode())
     h.update(",".join(axes).encode())
-    return CACHE_BKG_DIR / f"total_bkg_{h.hexdigest()[:10]}.h5"
+    return CACHE_BKG_DIR / f"total_bkg_{h.hexdigest()[:10]}_60gg.h5"
 
 
 def sc_cache_file(sc_orientation_path: Path, time_tag: str = "full") -> Path:
@@ -87,7 +84,7 @@ def psr_cache_file(l, b, sc_orientation_path, dr_path, yaml_path, nside, time_ta
         h.update(str(p.resolve()).encode())
         h.update(str(p.stat().st_mtime_ns).encode())
     h.update(f"{l:.6f}_{b:.6f}_{nside}_{time_tag}".encode())
-    return CACHE_PSR_DIR / f"psr_l{l:.4f}_b{b:.4f}_{h.hexdigest()[:10]}.h5"
+    return CACHE_PSR_DIR / f"psr_l{l:.4f}_b{b:.4f}_{h.hexdigest()[:10]}_60gg.h5"
 
 
 def load_or_build_sc_history(sc_orientation_path: Path, yaml_path: Path) -> SpacecraftHistory:
@@ -196,7 +193,7 @@ data_path_MAXIJ1820_hard = Path("/heronas/simeone/COSI//MAXIJ1820+070")
 
 sc_orientation_path = data_path_ori_bkg / "DC4_final_530km_3_month_with_slew_1sbins_GalacticEarth_SAA.fits"
 yaml_path = data_path_ori_bkg / "DC4_60gg.yaml"
-source_data_path = data_path_MAXIJ1820_hard / "MAXIJ1820_hard_binned_data.hdf5"
+source_data_path = data_path_MAXIJ1820_hard / "MAXIJ1820_hard_binned_data_60gg.hdf5"
 # binned_output_prefix = data_path_ori_bkg / "bkg_binned_data.hdf5"
 dr_path = data_path_ori_bkg / "ResponseContinuum.o3.e100_10000.b10log.s10396905069491.m2284.filtered.nonsparse.binnedimaging.imagingresponse.h5"
 
@@ -206,7 +203,7 @@ unbinned_path = data_path_MAXIJ1820_hard / unbinned_name
 fetch_wasabi_file(f"COSI-SMEX/DC3/Data/Sources/{unbinned_name}", unbinned_path)
 
 # Eseguo il binning dei dati della sorgente
-binned_output_prefix = data_path_MAXIJ1820_hard / "MAXIJ1820_hard_binned_data"
+binned_output_prefix = data_path_MAXIJ1820_hard / "MAXIJ1820_hard_binned_data_60gg"
 binned_output_hdf5 = Path(f"{binned_output_prefix}.hdf5")
 if not binned_output_hdf5.exists():
     analysis = BinnedData(yaml_path)
@@ -242,7 +239,7 @@ else:
 
 # Preparo e metto in cache la storia del satellite e l'istogramma proiettato del fondo
 sc_orientation = load_or_build_sc_history(sc_orientation_path, yaml_path)
-total_bkg = load_or_build_total_bkg(binned_output_prefix, yaml_path, axes=("Em", "Phi", "PsiChi"))
+total_bkg = load_or_build_total_bkg(binned_output_hdf5, yaml_path, axes=("Em", "Phi", "PsiChi"))
 
 # Carico i dati binnati della sorgente e pre-calcolo la PSR per le coordinate della sorgente
 source_binned = BinnedData(yaml_path)
