@@ -22,7 +22,7 @@ from threeML import PointSource, Model
 
 logging.basicConfig(level=logging.INFO)  # attivo i log informativi durante download, binning e preparazione
 
-CACHE_ROOT_DIR = Path("/heronas/simeone/COSI")
+CACHE_ROOT_DIR = (Path(__file__).resolve().parent.parent / "")
 CACHE_PSR_DIR = CACHE_ROOT_DIR / "cache_psr"
 CACHE_BKG_DIR = CACHE_ROOT_DIR / "cache_bkg"
 CACHE_SC_DIR = CACHE_ROOT_DIR / "cache_sc"
@@ -188,8 +188,8 @@ def build_and_cache_psr(
     return cache_path
 
 
-data_path_ori_bkg = Path("/heronas/simeone/COSI/ori_bkg_yaml")
-data_path_MAXIJ1820_hard = Path("/heronas/simeone/COSI//MAXIJ1820+070")
+data_path_ori_bkg = (Path(__file__).resolve().parent.parent / "ori_bkg_yaml")
+data_path_MAXIJ1820_hard = (Path(__file__).resolve().parent.parent / "MAXIJ1820+070")
 
 sc_orientation_path = data_path_ori_bkg / "DC4_final_530km_3_month_with_slew_1sbins_GalacticEarth_SAA.fits"
 yaml_path = data_path_ori_bkg / "DC4_60gg.yaml"
