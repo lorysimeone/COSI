@@ -483,6 +483,10 @@ ax.set_ylim(float(np.min(dat_y[dat_y > 0])) * 0.85, 2)  # limite inferiore poco 
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
 ax.tick_params(axis="both", which="major", labelsize=12)
+
+# Segno sull'asse x i confini dei bin energetici con piccole tacche blu, rivolte verso l'interno per non
+# confonderle con quelle normali dell'asse. La x è in keV, la y in frazione dell'altezza del grafico (0 = asse)
+ax.vlines(binned_energy_edges, 0, 0.025, transform=ax.get_xaxis_transform(), color="blue", lw=1.5, zorder=5, clip_on=False)
 ax.legend(fontsize=8, loc="upper right", frameon=True, fancybox=True)
 
 # ---------------------------------------------------------------------------------------------
