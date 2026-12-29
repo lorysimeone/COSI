@@ -553,7 +553,13 @@ ax_ratio.set_ylim(0, 1.15 * float(np.max(ratio_dat)))'''
 # dei residui l'energia è quella misurata (Em), negli altri due è quella vera del fotone
 ax.set_xlabel("")
 ax.tick_params(axis="x", which="both", labelbottom=False)
-ax_res.tick_params(axis="x", which="both", labelbottom=False)
+# Scrivo numeri e nome dell'asse x sotto i residui, in MeV. I dati restano in keV: divido per 1000 solo le etichette.
+# Oltre a 0.1, 1 e 10 MeV numero anche le tacche minori 2 e 5 di ogni decade, le altre restano senza numero
+from matplotlib.ticker import FuncFormatter
+ax_res.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x / 1000:g}"))
+ax_res.xaxis.set_minor_formatter(FuncFormatter(lambda x, _: f"{x / 1000:g}" if f"{x:.0e}"[0] in "25" else ""))
+ax_res.tick_params(axis="x", which="minor", labelsize=11)
+ax_res.set_xlabel("Energy (MeV)", fontsize=14)
 '''ax_ratio.set_xlabel("Energy (keV)", fontsize=14)'''
 ax_res.spines["top"].set_visible(False)
 ax_res.spines["right"].set_visible(False)
