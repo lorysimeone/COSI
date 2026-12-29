@@ -477,7 +477,7 @@ ax.set_xscale("log")
 ax.set_yscale("log")
 ax.set_xlabel("Energy (keV)", fontsize=14)
 ax.set_ylabel(r"$E \frac{dN}{dE}$ (ph cm$^{-2}$ s$^{-1}$)", fontsize=14)
-ax.set_xlim(15, 10000)
+ax.set_xlim(99, 10000)
 ax.set_ylim(float(np.min(dat_y[dat_y > 0])) * 0.85, 2)  # limite inferiore poco sotto il minimo dei punti neri
 
 ax.spines["top"].set_visible(False)
@@ -507,10 +507,10 @@ np.divide(res_counts, np.sqrt(total_model_em), out=res_sigma, where=total_model_
 # varrebbe al massimo circa il numero di bin. È solo indicativo: il fit usa i bin in (Em, Phi, PsiChi)
 chi2_em = float(np.sum(res_sigma**2))
 
-# Passo 4: confronto il best fit con lo spettro vero della simulazione. Porto il best fit alle energie
+'''# Passo 4: confronto il best fit con lo spettro vero della simulazione. Porto il best fit alle energie
 # del .dat interpolando in scala logaritmica, dove lo spettro è quasi una retta, e faccio il rapporto
 fit_at_dat = np.exp(np.interp(np.log(dat_energies), np.log(energy), np.log(flux_best)))
-ratio_dat = np.array(dat_fluxes) / fit_at_dat
+ratio_dat = np.array(dat_fluxes) / fit_at_dat'''
 
 # Passo 5: stampo i valori numerici, per poterli leggere senza ricavarli dalla figura
 print("\n=== Residui sui conteggi, per bin di Em ===")
@@ -523,7 +523,7 @@ print(f"chi2 = {chi2_em:.1f} su {res_sigma.size} bin di Em (indicativo)")
 fig.set_size_inches(6.5, 9)
 divider = make_axes_locatable(ax)
 ax_res = divider.append_axes("bottom", size="28%", pad=0.12, sharex=ax)
-ax_ratio = divider.append_axes("bottom", size="28%", pad=0.12, sharex=ax)
+'''ax_ratio = divider.append_axes("bottom", size="28%", pad=0.12, sharex=ax)'''
 
 # Passo 7: disegno i residui in sigma. La barra orizzontale è la larghezza del bin, quella verticale vale 1
 # per definizione; la fascia grigia è +-1 sigma, dove deve cadere circa il 68% dei punti se il modello è giusto.
@@ -533,17 +533,17 @@ em_err = [em_center - binned_energy_edges[:-1], binned_energy_edges[1:] - em_cen
 ax_res.axhspan(-1, 1, color="0.9", zorder=0)
 ax_res.axhline(0, color=col, lw=1)
 ax_res.errorbar(em_center, res_sigma, xerr=em_err, yerr=1, fmt="o", ms=4, lw=1, color="royalblue")
-ax_res.set_ylabel("(dati - mod.) / $\\sigma$", fontsize=11)
+ax_res.set_ylabel("(bin - model) / $\\sigma$", fontsize=11)
 res_max = 1.15 * (np.max(np.abs(res_sigma)) + 1)
 ax_res.set_ylim(-res_max, res_max)  # limiti simmetrici: si vede subito se i residui stanno sopra o sotto zero
 
-# Passo 8: disegno il rapporto .dat / best fit. Vale 1 dove il fit ritrova lo spettro vero, sopra 1 dove il
+'''# Passo 8: disegno il rapporto .dat / best fit. Vale 1 dove il fit ritrova lo spettro vero, sopra 1 dove il
 # fit è troppo basso, sotto 1 dove è troppo alto; la fascia blu è l'errore statistico al 68% del fit
 ax_ratio.axhline(1, color=col, lw=1)
 ax_ratio.fill_between(energy, flux_lo / flux_best, flux_hi / flux_best, alpha=0.25, color="royalblue", lw=0)
 ax_ratio.scatter(dat_energies, ratio_dat, color="black", s=6, zorder=4)
 ax_ratio.set_ylabel(".dat / best fit", fontsize=11)
-ax_ratio.set_ylim(0, 1.15 * float(np.max(ratio_dat)))
+ax_ratio.set_ylim(0, 1.15 * float(np.max(ratio_dat)))'''
 
 # Passo 9: sistemo gli assi. Il nome dell'asse x resta solo sul pannello più in basso. Attenzione: nel pannello
 # dei residui l'energia è quella misurata (Em), negli altri due è quella vera del fotone
@@ -551,11 +551,16 @@ ax.set_xlabel("")
 ax.tick_params(axis="x", which="both", labelbottom=False)
 ax_res.tick_params(axis="x", which="both", labelbottom=False)
 ax_ratio.set_xlabel("Energy (keV)", fontsize=14)
+ax_res.spines["top"].set_visible(False)
+ax_res.spines["right"].set_visible(False)
+ax_res.tick_params(axis="both", which="major", labelsize=11)
+fig.align_ylabels([ax, ax_res])
+'''ax_ratio.set_xlabel("Energy (keV)", fontsize=14)
 for a in (ax_res, ax_ratio):
     a.spines["top"].set_visible(False)
     a.spines["right"].set_visible(False)
     a.tick_params(axis="both", which="major", labelsize=11)
-fig.align_ylabels([ax, ax_res, ax_ratio])
+fig.align_ylabels([ax, ax_res, ax_ratio])'''
 # ------------------------------------ fine blocco residui ------------------------------------
 
 output_dir = Path("spectra_figures_60gg")
