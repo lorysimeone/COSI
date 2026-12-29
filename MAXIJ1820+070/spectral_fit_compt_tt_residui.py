@@ -565,9 +565,9 @@ fig.align_ylabels([ax, ax_res, ax_ratio])'''
 
 output_dir = Path("spectra_figures_60gg")
 output_dir.mkdir(parents=True, exist_ok=True)
-fig.savefig(output_dir / "fitted_spectrum_comptt_power_law.png", dpi=200, bbox_inches="tight")
+fig.savefig(output_dir / "comptt_powerlaw.png", dpi=200, bbox_inches="tight")
 plt.close(fig)
-log_step("Plot spettro fittato con componenti (fitted_spectrum_comptt_power_law.png)")
+log_step("Plot spettro fittato con componenti (comptt_powerlaw.png)")
 
 # Plotto lo spettro convoluto con la risposta e i conteggi della sorgente
 fig, ax = plt.subplots()
