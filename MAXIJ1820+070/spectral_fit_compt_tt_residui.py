@@ -550,7 +550,7 @@ ax_ratio.set_ylim(0, 1.15 * float(np.max(ratio_dat)))'''
 ax.set_xlabel("")
 ax.tick_params(axis="x", which="both", labelbottom=False)
 ax_res.tick_params(axis="x", which="both", labelbottom=False)
-ax_ratio.set_xlabel("Energy (keV)", fontsize=14)
+'''ax_ratio.set_xlabel("Energy (keV)", fontsize=14)'''
 ax_res.spines["top"].set_visible(False)
 ax_res.spines["right"].set_visible(False)
 ax_res.tick_params(axis="both", which="major", labelsize=11)
